@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B0F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Coin Toss - Premium PWA</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Hidden SVG Definitions for Coin Faces -->
+  <svg style="display: none;">
+    <defs>
+      <!-- Metallic gradients for silver and gold coin faces -->
+      <linearGradient id="metal-silver" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="25%" stop-color="#E0E0E8" />
+        <stop offset="50%" stop-color="#9E9EAF" />
+        <stop offset="75%" stop-color="#C5C5D3" />
+        <stop offset="100%" stop-color="#808090" />
+      </linearGradient>
+      
+      <linearGradient id="metal-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE885" />
+        <stop offset="25%" stop-color="#F4C542" />
+        <stop offset="50%" stop-color="#C69A27" />
+        <stop offset="75%" stop-color="#F7D365" />
+        <stop offset="100%" stop-color="#9A700A" />
+      </linearGradient>
+
+      <linearGradient id="rim-highlight-silver" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+        <stop offset="50%" stop-color="#808090" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.8" />
+      </linearGradient>
+
+      <linearGradient id="rim-highlight-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE885" stop-opacity="0.8" />
+        <stop offset="50%" stop-color="#9A700A" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#FDE885" stop-opacity="0.8" />
+      </linearGradient>
+
+      <!-- Premium Emboss Filter for stamped metal appearance -->
+      <filter id="emboss-filter" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="blur" />
+        <feSpecularLighting in="blur" surfaceScale="3" specularConstant="1.2" specularExponent="16" lighting-color="#ffffff" result="specOut">
+          <fePointLight x="-500" y="-800" z="800" />
+        </feSpecularLighting>
+        <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut" />
+        <feComposite in="SourceGraphic" in2="specOut" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" result="litPaint" />
+      </filter>
+
+      <!-- Ashoka Pillar Lion Capital (Heads Obverse) -->
+      <g id="heads-obverse">
+        <!-- Lion Capital Shape -->
+        <!-- Lotus Base -->
+        <path d="M 40,84 C 40,84 42,75 50,75 C 58,75 60,84 60,84 C 55,86 45,86 40,84 Z" fill="currentColor" />
+        <path d="M 44,84 C 44,84 46,78 50,78 C 54,78 56,84 56,84 Z" fill="none" stroke="var(--coin-bg)" stroke-width="0.8" />
+        
+        <!-- Bell Base lines -->
+        <path d="M 46,84 L 46,79 M 50,84 L 50,78 M 54,84 L 54,79" stroke="currentColor" stroke-width="0.6" />
+
+        <!-- Abacus (Middle Pedestal) -->
+        <rect x="36" y="69" width="28" height="6" rx="1.2" fill="currentColor" />
+        <!-- Dharmachakra Wheel in Center of Abacus -->
+        <circle cx="50" cy="72" r="2.2" fill="var(--coin-bg)" stroke="currentColor" stroke-width="0.6" />
+        <circle cx="50" cy="72" r="0.6" fill="currentColor" />
+        
+        <!-- Lions -->
+        <!-- Center Lion -->
+        <path d="M 44,69 C 44,60 45,52 50,52 C 55,52 56,60 56,69 Z" fill="currentColor" />
+        <!-- Center Lion Mane Details -->
+        <path d="M 46,65 C 47,60 53,60 54,65" fill="none" stroke="var(--coin-bg)" stroke-width="0.8" />
+        <path d="M 47,59 C 48,56 52,56 53,59" fill="none" stroke="var(--coin-bg)" stroke-width="0.8" />
+        <circle cx="48" cy="55" r="0.5" fill="var(--coin-bg)" />
+        <circle cx="52" cy="55" r="0.5" fill="var(--coin-bg)" />
+
+        <!-- Left Lion (Profile) -->
+        <path d="M 44,69 C 43,62 38,62 38,57 C 38,54 41,53 44,57 Z" fill="currentColor" />
+        <!-- Right Lion (Profile) -->
+        <path d="M 56,69 C 57,62 62,62 62,57 C 62,54 59,53 56,57 Z" fill="currentColor" />
+        
+        <!-- Ashoka Pillar Core Base Line -->
+        <line x1="38" y1="75" x2="62" y2="75" stroke="var(--coin-bg)" stroke-width="0.5" />
+        
+        <!-- Text "भारत" (Left) and "INDIA" (Right) -->
+        <text x="26" y="70" font-family="system-ui, sans-serif" font-size="6.5" font-weight="900" text-anchor="middle" fill="currentColor" letter-spacing="0.5">भारत</text>
+        <text x="74" y="70" font-family="system-ui, sans-serif" font-size="6.5" font-weight="900" text-anchor="middle" fill="currentColor" letter-spacing="0.5">INDIA</text>
+      </g>
+
+      <!-- Rupee Symbol Utility Group -->
+      <g id="rupee-symbol">
+        <path d="M -5,-12 L 6,-12 M -5,-8 L 4,-8 M -5,-12 L -5,8 M -5,-4 C 2,-4 5,-4 5,-8 C 5,-12 2,-12 -5,-12 M -3,-4 L 6,7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    
+    <!-- Top Section -->
+    <header class="top-bar">
+      <div class="title-area">
+        <h1>Coin Toss</h1>
+        <p class="subtitle">Flip it. Decide it.</p>
+      </div>
+      <button class="settings-btn" id="settingsBtn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Center Section: The Coin & Backdrop -->
+    <section class="coin-section">
+      <!-- Background subtle glowing rings -->
+      <div class="glow-rings">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+      </div>
+
+      <!-- Coin 3D Container -->
+      <div class="coin-container" id="coinContainer" role="button" aria-label="Toss coin" tabindex="0">
+        <div class="coin" id="coin">
+          
+          <!-- Heads Side (Obverse) - Universal for Indian Coins -->
+          <div class="coin-face coin-heads" id="coinHeads">
+            <svg class="coin-svg" viewBox="0 0 100 100">
+              <!-- Outer Ring Gradient Shaded Rim -->
+              <circle cx="50" cy="50" r="48" fill="url(#metal-silver)" id="headsBgCircle" />
+              <circle cx="50" cy="50" r="47" fill="none" stroke="url(#rim-highlight-silver)" stroke-width="1.5" id="headsRimCircle" />
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="0.8" />
+              
+              <!-- Inner Dotted Border -->
+              <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-dasharray="1 1.8" stroke-width="1.2" class="coin-dots" />
+              
+              <!-- Lion Emblem with emboss filter -->
+              <use href="#heads-obverse" filter="url(#emboss-filter)" />
+            </svg>
+            <div class="metallic-reflection"></div>
+          </div>
+          
+          <!-- Tails Side (Reverse) - Dynamic based on selection -->
+          <div class="coin-face coin-tails" id="coinTails">
+            <!-- SVG content dynamically populated by JS -->
+            <div class="metallic-reflection"></div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- Shadow underneath -->
+      <div class="coin-shadow" id="coinShadow"></div>
+
+      <!-- Floating Glass Result Badge -->
+      <div class="result-badge-container" id="resultContainer">
+        <div class="result-badge" id="resultBadge">HEADS</div>
+      </div>
+    </section>
+
+    <!-- Coin Selection Area -->
+    <section class="selection-section">
+      <h2 class="selection-title">Choose Coin</h2>
+      <div class="coin-selector">
+        
+        <button class="coin-opt" data-denom="1" aria-label="One Rupee Coin">
+          <img src="coin_1_tails.png" class="opt-coin-preview" alt="₹1" />
+        </button>
+        
+        <button class="coin-opt" data-denom="2" aria-label="Two Rupees Coin">
+          <img src="coin_2_tails.png" class="opt-coin-preview" alt="₹2" />
+        </button>
+        
+        <button class="coin-opt" data-denom="5" aria-label="Five Rupees Coin">
+          <img src="coin_5_tails.png" class="opt-coin-preview" alt="₹5" />
+        </button>
+        
+        <button class="coin-opt active" data-denom="10" aria-label="Ten Rupees Coin">
+          <img src="coin_10_tails.png" class="opt-coin-preview" alt="₹10" />
+        </button>
+        
+        <button class="coin-opt" data-denom="20" aria-label="Twenty Rupees Coin">
+          <img src="coin_20_tails.png" class="opt-coin-preview" alt="₹20" />
+        </button>
+        
+      </div>
+    </section>
+
+    <!-- Primary Toss Button -->
+    <section class="action-section">
+      <button class="toss-btn" id="tossBtn">
+        <svg class="toss-btn-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        TOSS COIN
+      </button>
+    </section>
+
+    <!-- Bottom Vibration Indicator -->
+    <footer class="bottom-bar">
+      <div class="vibe-indicator" id="vibeIndicator">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"/>
+          <path d="M12 7v5l3 3"/>
+        </svg>
+        <span id="vibeText">Will vibrate on result</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Settings Panel Overlay -->
+  <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-card">
+      <header class="settings-header">
+        <h2>Settings</h2>
+        <button class="close-settings-btn" id="closeSettingsBtn" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="settings-body">
+        
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="setting-label">
+              <h3>Vibration</h3>
+              <p>Realistic haptic pattern on landing</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="vibrationToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="setting-label">
+              <h3>Sound</h3>
+              <p>Synthesized metallic flipping sounds</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="setting-label">
+              <h3>Shake to Toss</h3>
+              <p>Shake your device to toss the coin</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="shakeToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Animation Speed</h3>
+          <div class="segmented-control">
+            <input type="radio" name="animSpeed" id="speedRealistic" value="realistic" checked>
+            <label for="speedRealistic">Realistic</label>
+            
+            <input type="radio" name="animSpeed" id="speedFast" value="fast">
+            <label for="speedFast">Fast</label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Theme</h3>
+          <div class="theme-display">
+            <span>Dark Theme</span>
+            <span class="theme-badge">Default</span>
+          </div>
+        </div>
+
+        <div class="settings-about">
+          <div class="about-logo">
+            <div class="logo-coin">₹</div>
+            <h4>Coin Toss</h4>
+            <p>Version 1.0.0</p>
+          </div>
+          <p class="about-description">
+            A premium bimetallic utility app designed for cricket, football, badminton, and outdoor gaming. Programmatic audio synthesis and cryptographic randomness ensure pure offline-first performance with maximum fairness.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registered successfully:', reg.scope))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
